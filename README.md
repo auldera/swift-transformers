@@ -8,7 +8,7 @@
   <br/>
 </p>
 
-[![Unit Tests](https://github.com/huggingface/swift-transformers/actions/workflows/ci.yml/badge.svg)](https://github.com/huggingface/swift-transformers/actions/workflows/unit-tests.yml)
+[![Fork CI](https://github.com/auldera/swift-transformers/actions/workflows/ci.yml/badge.svg)](https://github.com/auldera/swift-transformers/actions/workflows/ci.yml)
 [![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fhuggingface%2Fswift-transformers%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/huggingface/swift-transformers)
 [![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fhuggingface%2Fswift-transformers%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/huggingface/swift-transformers)
 
@@ -37,56 +37,17 @@ let decoded = tokenizer.decode(tokens: encoded)
 ```
 
 
-### Tool calling
+### Tool calling and model downloads
 
-`swift-transformers` natively supports formatting inputs for tool calling, allowing for complex interactions with language models:
-
-```swift
-let tokenizer = try await AutoTokenizer.from(pretrained: "mlx-community/Qwen2.5-7B-Instruct-4bit")
-
-let weatherTool = [
-    "type": "function",
-    "function": [
-        "name": "get_current_weather",
-        "description": "Get the current weather in a given location",
-        "parameters": [
-            "type": "object",
-            "properties": ["location": ["type": "string", "description": "City and state"]],
-            "required": ["location"]
-        ]
-    ]
-]
-
-let tokens = try tokenizer.applyChatTemplate(
-    messages: [["role": "user", "content": "What's the weather in Paris?"]],
-    tools: [weatherTool]
-)
-```
-
-
-### Hub downloads
-
-Downloading models to a user device _fast_ and _reliably_ is a core requirement of on-device ML. `swift-transformers` provides a simple API to
-download models from the Hugging Face Hub, with progress reporting, flaky connection handling, and more:
-
-```swift
-let repo = Hub.Repo(id: "mlx-community/Qwen2.5-0.5B-Instruct-2bit-mlx")
-let modelDirectory: URL = try await Hub.snapshot(
-    from: repo,
-    matching: ["config.json", "*.safetensors"],
-    progressHandler: { progress in
-        print("Download progress: \(progress.fractionCompleted * 100)%")
-    }
-)
-print("Files downloaded to: \(modelDirectory.path)")
-```
+Use `applyChatTemplate(messages:tools:)` with a model that supplies a tool-aware
+template. Use the Hub module for model downloads. See the [tokenizer](Sources/Tokenizers)
+and [Hub](Sources/Hub) modules for the public interfaces.
 
 ### CoreML Integration
 
-The `Models` and `Generation` modules provide handy utilities when working with language models in CoreML. Check out our
-example converting and running Mistral 7B using CoreML [here](https://github.com/huggingface/swift-transformers/tree/main/Examples).
-
-The [modernization of Core ML](https://github.com/huggingface/swift-transformers/pull/257) and corresponding examples were primarily contributed by @joshnewnham, @1duo, @alejandro-isaza, @aseemw. Thank you 🙏
+The [Mistral example](Examples/Mistral7B/README.md) exports a Core ML model and
+runs it with the package CLI. The Core ML integration was contributed by
+@joshnewnham, @1duo, @alejandro-isaza and @aseemw.
 
 ### Offline CoreML tokenizers
 
